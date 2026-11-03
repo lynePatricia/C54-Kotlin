@@ -25,28 +25,6 @@ object Modele : Sujet{
             },
             { makeText(context, "Ne fonctionne pas", LENGTH_LONG).show() })
 
-//        val stringRequest = StringRequest(
-//            Request.Method.GET,
-//            url,
-//            { reponse ->
-//                try {
-//                    val li: ListeMusique = Klaxon().parse<ListeMusique>(reponse) ?: ListeMusique()
-//                    avertirObservateurs(li)
-//                    makeText(context, "allo", LENGTH_LONG).show()
-//                } catch (e: Exception) {
-//                    // Affiche l'erreur de parsing Klaxon dans les logs
-//                    e.printStackTrace()
-//                    makeText(context, "Erreur Parse: ${e.message}", LENGTH_LONG).show()
-//                }
-//            },
-//            { error ->
-//                // Affiche l'erreur réseau exacte
-//                error.printStackTrace()
-//                val messageErreur = error.networkResponse?.statusCode?.toString() ?: error.message ?: "Erreur inconnue"
-//                makeText(context, "Erreur réseau: $messageErreur", LENGTH_LONG).show()
-//            }
-//        )
-
         queue.add(stringRequest)
     }
 

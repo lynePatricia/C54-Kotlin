@@ -14,7 +14,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
 import com.bumptech.glide.Glide
 
-class LectureActivity : AppCompatActivity(), ObservateurMusique {
+class LectureActivity : AppCompatActivity(){
     lateinit var imgCover: ImageView
     lateinit var nomMusique: TextView
     lateinit var timer : TextView
@@ -24,8 +24,7 @@ class LectureActivity : AppCompatActivity(), ObservateurMusique {
     lateinit var seekBar: SeekBar
     var position : Int = 0
     private var listes: ArrayList<HashMap<String, Any>>? = null
-//    val listes = intent.getSerializableExtra("liste") as? ArrayList<HashMap<String, Any>>
-//    lateinit var ec : Ecouteur
+    lateinit var ec : Ecouteur
     var player: ExoPlayer?= null
     lateinit var adapteur: AffichageActivity.Adapter
 
@@ -43,14 +42,13 @@ class LectureActivity : AppCompatActivity(), ObservateurMusique {
         imgCover = findViewById(R.id.vue)
         nomMusique = findViewById(R.id.name)
         timer = findViewById(R.id.timer)
-
         onPrev = findViewById(R.id.previousButton)
         onPlay = findViewById(R.id.play)
         onNext = findViewById(R.id.next)
         seekBar = findViewById(R.id.seekBar)
 
+        ec = Ecouteur()
         player = ExoPlayer.Builder(this).build()
-
 
         onPrev.setOnClickListener {
             if(player?.hasNextMediaItem() == true){
@@ -89,7 +87,9 @@ class LectureActivity : AppCompatActivity(), ObservateurMusique {
             }
         }
 
+        seekBar.setOnSeekBarChangeListener(ec)
     }
+
     override fun onStart() {
         super.onStart()
         val currentListes = listes ?: return
@@ -114,10 +114,21 @@ class LectureActivity : AppCompatActivity(), ObservateurMusique {
         player?.prepare()
         player?.play()
     }
-//    inner class Ecouteur{
-//
-//    }
+    inner class Ecouteur : SeekBar.OnSeekBarChangeListener{
+        override fun onProgressChanged(
+            seekBar: SeekBar?,
+            progress: Int,
+            fromUser: Boolean
+        ) {
+            TODO("Not yet implemented")
+        }
 
-    override fun actualiser(l: ListeMusique) {
+        override fun onStartTrackingTouch(seekBar: SeekBar?) {
+            TODO("Not yet implemented")
+        }
+
+        override fun onStopTrackingTouch(seekBar: SeekBar?) {
+            TODO("Not yet implemented")
+        }
     }
 }
