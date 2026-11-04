@@ -30,6 +30,14 @@ class MainActivity : AppCompatActivity() {
         onJazz = findViewById(R.id.jazzButton)
 
         val ec = Ecouteur()
+        val fichierExiste = fileList().contains("fichier.ser")
+        if(fichierExiste){
+            val intent = Intent(this, LectureActivity::class.java)
+            startActivity(intent)
+            finish()
+            return
+        }
+        setContentView(R.layout.activity_main)
 
         onPopMusic.setOnClickListener(ec)
         onRnb.setOnClickListener(ec)
