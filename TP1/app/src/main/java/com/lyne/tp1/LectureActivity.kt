@@ -12,11 +12,6 @@ import android.widget.TextView
 import android.widget.Toast
 import android.widget.Toast.LENGTH_LONG
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.result.ActivityResult
-import androidx.activity.result.ActivityResultCallback
-import androidx.activity.result.ActivityResultLauncher
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.activity.result.registerForActivityResult
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -28,11 +23,12 @@ import java.io.ObjectInputStream
 import java.io.ObjectOutputStream
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
+
 /**
- * Écran de lecture : diffuse la playlist avec ExoPlayer, affiche la pochette,
- * le titre, la SeekBar et le temps écoulé.
- * L'état (liste, chanson courante, position) est sérialisé dans onStop
- * pour pouvoir reprendre la lecture au même endroit.
+- Écran de lecture : diffuse la playlist avec ExoPlayer, affiche la pochette,
+- le titre, la SeekBar et le temps écoulé.
+- L'état (liste, chanson courante, position) est sérialisé dans onStop
+- pour pouvoir reprendre la lecture au même endroit.
  */
 class LectureActivity : AppCompatActivity() {
     lateinit var imgCover: ImageView
@@ -105,14 +101,26 @@ class LectureActivity : AppCompatActivity() {
 
         stepBack.setOnClickListener {
             val positionActuelle = player?.currentPosition ?: 0L
-            val nouvellePosition = (positionActuelle - 10000).coerceAtLeast(0L)
+            var nouvellePosition = positionActuelle - 10000
+
+            // Remplacement de coerceAtLeast par un if classique
+            if (nouvellePosition < 0L) {
+                nouvellePosition = 0L
+            }
+
             player?.seekTo(nouvellePosition)
         }
 
         moveForward.setOnClickListener {
             val positionActuelle = player?.currentPosition ?: 0L
             val duration = player?.duration ?: 0L
-            val nouvellePosition = (positionActuelle + 10000).coerceAtMost(duration)
+            var nouvellePosition = positionActuelle + 10000
+
+            // Remplacement de coerceAtMost par un if classique
+            if (nouvellePosition > duration) {
+                nouvellePosition = duration
+            }
+
             player?.seekTo(nouvellePosition)
         }
     }
@@ -122,24 +130,18 @@ class LectureActivity : AppCompatActivity() {
 
         var posDepart = 0
 
-        //vérifie si l'utilisateur a cliqué sur une nouvelle liste ou chanson depuis l'accueil
         val intentList = intent.getSerializableExtra("liste") as? ArrayList<HashMap<String, Any>>
 
-        // Nouvelle sélection depuis la liste : on repart de zéro et on supprime
-        // l'ancienne sauvegarde, sinon elle écraserait ce choix à la prochaine ouverture.
         if (intentList != null && intentList.isNotEmpty()) {
-            // C'est une NOUVELLE sélection : on l'utilise et on écrase/oublie l'ancien fichier
             listes = intentList
             posDepart = intent.getIntExtra("position", 0)
             position = posDepart
             savedMillisecond = 0L
 
-            // Optionnel mais propre : on supprime l'ancienne sauvegarde pour repartir sur du neuf
             deleteFile("fichier.ser")
 
             Toast.makeText(this, "Nouvelle lecture", Toast.LENGTH_SHORT).show()
         } else {
-            // Pas de nouvel intent (reprise de l'appli en arrière-plan), on essaie de désérialiser
             if (deserialiser()) {
                 posDepart = position
             } else {
@@ -170,12 +172,10 @@ class LectureActivity : AppCompatActivity() {
                 val currentPlayer = player
                 if (currentPlayer != null) {
                     position = currentPlayer.currentMediaItemIndex
-                    //remet tout à zéro visuellement pour la nouvelle chanson
                     m.cancel()
                     seekBar.progress = 0
                     timer.text = "00:00"
                     mettreAjourUI()
-                    //récupère la durée de la nouvelle chanson pour lancer son timer
                     val duration = currentPlayer.duration
                     if (duration > 0) {
                         seekBar.max = duration.toInt()
@@ -203,9 +203,8 @@ class LectureActivity : AppCompatActivity() {
                 val positionMilliseconde = player?.currentPosition ?: 0L
                 val listeChansons = listes
                 oos.writeObject(Etat(indexChanson, positionMilliseconde, listeChansons))
-
             }
-        }catch (e: Exception) {
+        } catch (e: Exception) {
             e.printStackTrace()
         }
         player?.release()
@@ -225,11 +224,13 @@ class LectureActivity : AppCompatActivity() {
                     currentListes[position]["artiste"].toString()
         }
     }
+
     fun GestionTimer(duree: Long) {
         m.cancel()
         m = MonTimer(duree, 1000)
         m.start()
     }
+
     inner class MonTimer(millisInFuture: Long, countDownInterval: Long) :
         CountDownTimer(millisInFuture, countDownInterval) {
         override fun onFinish() {
@@ -243,19 +244,20 @@ class LectureActivity : AppCompatActivity() {
             timer.text = temps.format(format)
         }
     }
-    fun deserialiser(): Boolean{
+
+    fun deserialiser(): Boolean {
         var isRestored = false
-        try{
+        try {
             var fis = openFileInput("fichier.ser")
             var ois = ObjectInputStream(fis)
-            ois.use{
+            ois.use {
                 val objetEtat = ois.readObject() as Etat
                 position = objetEtat.indexChanson
                 savedMillisecond = objetEtat.positionMilliseconde!!
                 listes = objetEtat.listeChansons
                 isRestored = true
             }
-        }catch (e: Exception) {
+        } catch (e: Exception) {
             isRestored = false
             Toast.makeText(this, "1ère Utilisation", LENGTH_LONG).show()
         }
