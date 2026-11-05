@@ -1,7 +1,10 @@
 package com.lyne.tp1
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.os.CountDownTimer
+import android.widget.Button
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.SeekBar
@@ -9,6 +12,11 @@ import android.widget.TextView
 import android.widget.Toast
 import android.widget.Toast.LENGTH_LONG
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.ActivityResult
+import androidx.activity.result.ActivityResultCallback
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.result.registerForActivityResult
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -20,7 +28,12 @@ import java.io.ObjectInputStream
 import java.io.ObjectOutputStream
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
-
+/**
+ * Écran de lecture : diffuse la playlist avec ExoPlayer, affiche la pochette,
+ * le titre, la SeekBar et le temps écoulé.
+ * L'état (liste, chanson courante, position) est sérialisé dans onStop
+ * pour pouvoir reprendre la lecture au même endroit.
+ */
 class LectureActivity : AppCompatActivity() {
     lateinit var imgCover: ImageView
     lateinit var nomMusique: TextView
@@ -30,17 +43,16 @@ class LectureActivity : AppCompatActivity() {
     lateinit var onNext: ImageButton
     lateinit var stepBack: ImageButton
     lateinit var moveForward: ImageButton
+    lateinit var onSearch: Button
     lateinit var seekBar: SeekBar
     lateinit var m: MonTimer
+    lateinit var link: String
     var temps: LocalTime = LocalTime.MIDNIGHT
     val format = DateTimeFormatter.ofPattern("mm:ss")
-
     var position: Int = 0
     var savedMillisecond: Long = 0L
     private var listes: ArrayList<HashMap<String, Any>>? = null
     var player: ExoPlayer? = null
-
-    lateinit var adapteur: AffichageActivity.Adapter
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,14 +73,21 @@ class LectureActivity : AppCompatActivity() {
         stepBack = findViewById(R.id.backButton)
         moveForward = findViewById(R.id.fastButton)
         seekBar = findViewById(R.id.seekBar)
+        onSearch = findViewById(R.id.chercher)
 
         player = ExoPlayer.Builder(this).build()
         m = MonTimer(0, 0)
 
+        onSearch.setOnClickListener {
+            val i = Intent(Intent.ACTION_VIEW, Uri.parse("${listes?.get(position)?.get("extrait").toString()}"))
+            startActivity(i)
+        }
+
         onPrev.setOnClickListener {
-            if (player?.hasPreviousMediaItem() == true) {
+            if (player?.hasPreviousMediaItem() == true)
                 player?.seekToPreviousMediaItem()
-            }
+            else
+                Toast.makeText(this, "Début de la playlist", Toast.LENGTH_SHORT).show()
         }
 
         onPlay.setOnClickListener {
@@ -79,9 +98,10 @@ class LectureActivity : AppCompatActivity() {
         }
 
         onNext.setOnClickListener {
-            if (player?.hasNextMediaItem() == true) {
+            if (player?.hasNextMediaItem() == true)
                 player?.seekToNextMediaItem()
-            }
+            else
+                Toast.makeText(this, "Fin de la playlist", Toast.LENGTH_SHORT).show()
         }
 
         stepBack.setOnClickListener {
@@ -103,20 +123,36 @@ class LectureActivity : AppCompatActivity() {
 
         var posDepart = 0
 
-        if(deserialiser())
-            posDepart = position
-        else{
-            listes = intent.getSerializableExtra("liste") as? ArrayList<HashMap<String, Any>>
+        //vérifie si l'utilisateur a cliqué sur une nouvelle liste ou chanson depuis l'accueil
+        val intentList = intent.getSerializableExtra("liste") as? ArrayList<HashMap<String, Any>>
+
+        // Nouvelle sélection depuis la liste : on repart de zéro et on supprime
+        // l'ancienne sauvegarde, sinon elle écraserait ce choix à la prochaine ouverture.
+        if (intentList != null && intentList.isNotEmpty()) {
+            // C'est une NOUVELLE sélection : on l'utilise et on écrase/oublie l'ancien fichier
+            listes = intentList
             posDepart = intent.getIntExtra("position", 0)
             position = posDepart
             savedMillisecond = 0L
-            Toast.makeText(this, "1ère Utilisation", LENGTH_LONG).show()
+
+            // Optionnel mais propre : on supprime l'ancienne sauvegarde pour repartir sur du neuf
+            deleteFile("fichier.ser")
+
+            Toast.makeText(this, "Nouvelle lecture", Toast.LENGTH_SHORT).show()
+        } else {
+            // Pas de nouvel intent (reprise de l'appli en arrière-plan), on essaie de désérialiser
+            if (deserialiser()) {
+                posDepart = position
+            } else {
+                Toast.makeText(this, "1ère Utilisation", LENGTH_LONG).show()
+                posDepart = 0
+            }
         }
+
         val currentListes = listes ?: return
 
         for (elem in currentListes) {
             val url = elem["extrait"].toString()
-            println("ma musique " + url)
             val mediaItem = MediaItem.fromUri(url)
             player?.addMediaItem(mediaItem)
         }
@@ -149,6 +185,7 @@ class LectureActivity : AppCompatActivity() {
 
     override fun onStop() {
         super.onStop()
+        m.cancel()
 
         try {
             val fos = openFileOutput("fichier.ser", MODE_PRIVATE)
@@ -163,7 +200,6 @@ class LectureActivity : AppCompatActivity() {
         }catch (e: Exception) {
             e.printStackTrace()
         }
-        m.cancel()
         player?.release()
         player = null
     }

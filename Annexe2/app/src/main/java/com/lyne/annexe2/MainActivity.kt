@@ -22,7 +22,6 @@ import java.io.InputStream
 
 
 class MainActivity : AppCompatActivity() {
-
     lateinit var bouton: Button;
     lateinit var texteDuree: TextView
     lateinit var texteNom: TextView;
@@ -84,16 +83,13 @@ class MainActivity : AppCompatActivity() {
             } catch (fnf: Exception) {
                 fnf.printStackTrace()
             }
-
         }
-
     }
 
     inner class Ecouteur : View.OnClickListener {
         override fun onClick(v: View?) {
             rechercherFichiers()
         }
-
     }
 
     fun rechercherFichiers() {

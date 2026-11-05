@@ -5,103 +5,150 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="#121212"
     android:orientation="vertical"
     tools:context=".LectureActivity">
 
+    <!-- En-tête sombre -->
     <TextView
-        android:id="@+id/textView2"
+        android:id="@+id/textView"
         android:layout_width="match_parent"
-        android:layout_height="50dp"
-        android:text="TextView" />
+        android:layout_height="60dp"
+        android:background="#3A0D11"
+        android:gravity="center_vertical"
+        android:paddingStart="20dp"
+        android:text="App Music Découverte"
+        android:textColor="#FFFFFF"
+        android:textSize="20sp"
+        android:textStyle="bold" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:padding="16dp">
 
+        <!-- Carte pour l'image de la chanson -->
+        <androidx.cardview.widget.CardView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="2.2"
+            android:layout_marginBottom="16dp"
+            app:cardBackgroundColor="#1E1E1E"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="4dp">
 
-        <ImageView
-            android:id="@+id/vue"
-            android:layout_width="400dp"
-            android:layout_height="100dp"
-            android:layout_gravity="center"
-            android:layout_weight="2" />
+            <ImageView
+                android:id="@+id/vue"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="centerCrop"
+                tools:srcCompat="@tools:sample/avatars" />
+        </androidx.cardview.widget.CardView>
 
+        <!-- Titre et Timer -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="0.5"
-            android:gravity="center"
-            android:orientation="horizontal">
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="4dp">
 
             <TextView
                 android:id="@+id/name"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:gravity="center"
-                android:text="TextView"
-                android:textSize="16sp"
+                android:text="Titre de la chanson"
+                android:textColor="#FFFFFF"
+                android:textSize="18sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/timer"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center|right"
-                android:paddingRight="15dp"
-                android:text="00:00" />
+                android:textColor="#AAAAAA"
+                android:textSize="14sp" />
         </LinearLayout>
 
+        <!-- Barre de progression -->
         <SeekBar
             android:id="@+id/seekBar"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="0.5" />
+            android:layout_weight="0.5"
+            android:progressTint="#561319"
+            android:thumbTint="#561319" />
 
+        <!-- Bouton lien vers la chanson -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/chercher"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="0.3"
+            android:layout_marginVertical="8dp"
+            android:text="Lien vers la chanson"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp"
+            app:backgroundTint="#2A2A2A"
+            app:cornerRadius="10dp" />
+
+        <!-- Contrôles de lecture -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="0.7"
+            android:layout_weight="0.8"
+            android:gravity="center"
             android:orientation="horizontal">
 
             <ImageButton
                 android:id="@+id/previousButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:layout_weight="1"
-                app:srcCompat="@android:drawable/ic_media_previous" />
+                android:background="?attr/selectableItemBackgroundBorderless"
+                app:srcCompat="@android:drawable/ic_media_previous"
+                app:tint="#FFFFFF" />
 
             <ImageButton
                 android:id="@+id/backButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:layout_weight="1"
-                app:srcCompat="@android:drawable/ic_media_rew" />
+                android:background="?attr/selectableItemBackgroundBorderless"
+                app:srcCompat="@android:drawable/ic_media_rew"
+                app:tint="#FFFFFF" />
 
             <ImageButton
                 android:id="@+id/play"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="60dp"
+                android:layout_height="60dp"
                 android:layout_weight="1"
-                app:srcCompat="@android:drawable/ic_media_play" />
+                android:background="@drawable/rounded_button"
+                app:srcCompat="@android:drawable/ic_media_play"
+                app:tint="#FFFFFF" />
 
             <ImageButton
                 android:id="@+id/fastButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:layout_weight="1"
-                app:srcCompat="@android:drawable/ic_media_ff" />
+                android:background="?attr/selectableItemBackgroundBorderless"
+                app:srcCompat="@android:drawable/ic_media_ff"
+                app:tint="#FFFFFF" />
 
             <ImageButton
                 android:id="@+id/next"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:layout_weight="1"
-                app:srcCompat="@android:drawable/ic_media_next" />
+                android:background="?attr/selectableItemBackgroundBorderless"
+                app:srcCompat="@android:drawable/ic_media_next"
+                app:tint="#FFFFFF" />
         </LinearLayout>
 
-
     </LinearLayout>
+
 </LinearLayout>

@@ -19,10 +19,6 @@ class MainActivity : AppCompatActivity() {
 
         val ec = Ecouteur()
         seekBar.setOnSeekBarChangeListener(ec)
-
-
-
-
     }
     inner class Ecouteur : SeekBar.OnSeekBarChangeListener
     {

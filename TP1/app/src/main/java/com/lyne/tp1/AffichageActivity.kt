@@ -64,7 +64,6 @@ class AffichageActivity : AppCompatActivity(), ObservateurMusique {
             temp.put("extrait", i.previewUrl)
 
             remplir.add(temp)
-            println("liste = " + listes.results.size)
         }
         adapteur = Adapter(this,
             remplir,

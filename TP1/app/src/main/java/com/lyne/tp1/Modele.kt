@@ -8,6 +8,11 @@ import com.android.volley.toolbox.StringRequest
 import com.android.volley.toolbox.Volley
 import com.beust.klaxon.Klaxon
 
+/**
+ * Sujet (Observer) et singleton : télécharge le JSON iTunes via Volley,
+ * le convertit avec Klaxon, puis avertit les observateurs inscrits.
+ * Séparé des activités pour que la vue ne connaisse pas le réseau.
+ */
 object Modele : Sujet{
     private val observateurs = ArrayList<ObservateurMusique>()
 
