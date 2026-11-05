@@ -40,9 +40,9 @@ class AfficherActivity : AppCompatActivity() {
             listeActuelle.forEach {it -> triee.add(it.memoTel)  }
 
             // 2 eme methode
-            for(memo in listeActuelle){
-                triee.add ( memo.memoTel)
-            }
+//            for(memo in listeActuelle){
+//                triee.add ( memo.memoTel)
+//            }
 
         }
         catch(f:FileNotFoundException){
@@ -57,16 +57,11 @@ class AfficherActivity : AppCompatActivity() {
         try {
             val fis = openFileInput("fichier.txt")
             val isr = InputStreamReader(fis)
-
             val br = BufferedReader(isr)
-
-
             br.use{
                 br.forEachLine { ligne -> a.add(ligne) }
-
                 //a = br.readLines() as ArrayList<String> //as utilisé pour transtypé
             }
-
         }
         catch(e: FileNotFoundException){
             val toast = Toast.makeText(this,"il n'ya pas de memo a afficher ", Toast.LENGTH_LONG)

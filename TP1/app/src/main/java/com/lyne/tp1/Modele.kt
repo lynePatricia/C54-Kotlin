@@ -9,7 +9,7 @@ import com.android.volley.toolbox.Volley
 import com.beust.klaxon.Klaxon
 
 /**
- * Sujet (Observer) et singleton : télécharge le JSON iTunes via Volley,
+ * Sujet (Observer) et singleton : il télécharge le JSON iTunes via Volley,
  * le convertit avec Klaxon, puis avertit les observateurs inscrits.
  * Séparé des activités pour que la vue ne connaisse pas le réseau.
  */

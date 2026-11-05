@@ -46,7 +46,6 @@ class LectureActivity : AppCompatActivity() {
     lateinit var onSearch: Button
     lateinit var seekBar: SeekBar
     lateinit var m: MonTimer
-    lateinit var link: String
     var temps: LocalTime = LocalTime.MIDNIGHT
     val format = DateTimeFormatter.ofPattern("mm:ss")
     var position: Int = 0
@@ -150,7 +149,6 @@ class LectureActivity : AppCompatActivity() {
         }
 
         val currentListes = listes ?: return
-
         for (elem in currentListes) {
             val url = elem["extrait"].toString()
             val mediaItem = MediaItem.fromUri(url)
@@ -167,12 +165,22 @@ class LectureActivity : AppCompatActivity() {
                     }
                 }
             }
-
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                 super.onMediaItemTransition(mediaItem, reason)
-                player?.currentMediaItemIndex?.let { index ->
-                    position = index
+                val currentPlayer = player
+                if (currentPlayer != null) {
+                    position = currentPlayer.currentMediaItemIndex
+                    //remet tout à zéro visuellement pour la nouvelle chanson
+                    m.cancel()
+                    seekBar.progress = 0
+                    timer.text = "00:00"
                     mettreAjourUI()
+                    //récupère la durée de la nouvelle chanson pour lancer son timer
+                    val duration = currentPlayer.duration
+                    if (duration > 0) {
+                        seekBar.max = duration.toInt()
+                        GestionTimer(duration)
+                    }
                 }
             }
         })
@@ -207,9 +215,10 @@ class LectureActivity : AppCompatActivity() {
     fun mettreAjourUI() {
         val currentListes = listes ?: return
         if (position >= 0 && position < currentListes.size) {
+            val rawUrl = currentListes[position]["cover"].toString()
+            val highResUrl = rawUrl.replace("100x100", "600x600")
             Glide.with(this)
-                .load(currentListes[position]["cover"].toString())
-                .override(300, 300)
+                .load(highResUrl)
                 .into(imgCover)
 
             nomMusique.text = currentListes[position]["titre"].toString() + "\n" +
@@ -224,13 +233,11 @@ class LectureActivity : AppCompatActivity() {
     inner class MonTimer(millisInFuture: Long, countDownInterval: Long) :
         CountDownTimer(millisInFuture, countDownInterval) {
         override fun onFinish() {
-            timer.text = "00:00"
         }
 
         override fun onTick(millisUntilFinished: Long) {
             val currentPos = player?.currentPosition ?: 0L
             seekBar.progress = currentPos.toInt()
-
             val seconds = currentPos / 1000
             temps = LocalTime.ofSecondOfDay(seconds % 86400)
             timer.text = temps.format(format)

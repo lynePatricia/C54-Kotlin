@@ -7,6 +7,7 @@ import android.view.View
 import android.widget.Button
 import android.widget.ImageButton
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.ActivityResult
@@ -14,15 +15,23 @@ import androidx.activity.result.ActivityResultCallback
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.constraintlayout.helper.widget.Layer
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import java.io.File
 
-
+/**
+ * Page d'accueil :
+ * l'utilisateur a la possibilité de s'identifier (facultatif) :
+ * clique sur le bouton s'identifier et un boomerang le ramène à la page d'accueil et mets à jour ses informations
+ * il choisit ensuite un style de musique qu'il veut découvrir
+ * il est dirigé vers la page d'affichage des différentes musiques appartenant à ce style
+ */
 class MainActivity : AppCompatActivity() {
-    lateinit var onPopMusic: ImageButton
-    lateinit var onRnb: ImageButton
-    lateinit var onJazz: ImageButton
+    lateinit var layoutPop : LinearLayout
+    lateinit var layoutRnb: LinearLayout
+    lateinit var layoutJazz: LinearLayout
+
     lateinit var onInscription: Button
     lateinit var champBienvenue : TextView
     lateinit var profil : ImageView
@@ -49,9 +58,10 @@ class MainActivity : AppCompatActivity() {
                 startActivity(i)
             }
         }
-        onPopMusic = findViewById(R.id.popButton)
-        onRnb = findViewById(R.id.rnbButton)
-        onJazz = findViewById(R.id.jazzButton)
+
+        layoutPop = findViewById(R.id.layoutPop)
+        layoutRnb = findViewById(R.id.layoutRnb)
+        layoutJazz = findViewById(R.id.layoutJazz)
         onInscription = findViewById(R.id.inscription)
         champBienvenue = findViewById(R.id.welcome)
         profil = findViewById(R.id.profil)
@@ -61,9 +71,9 @@ class MainActivity : AppCompatActivity() {
             CallBackIdentification()
         )
         val ec = Ecouteur()
-        onPopMusic.setOnClickListener(ec)
-        onRnb.setOnClickListener(ec)
-        onJazz.setOnClickListener(ec)
+        layoutPop.setOnClickListener(ec)
+        layoutRnb.setOnClickListener(ec)
+        layoutJazz.setOnClickListener(ec)
         onInscription.setOnClickListener {
             lanceur.launch(Intent(this@MainActivity, IdentificationActivity::class.java))
         }
@@ -72,9 +82,9 @@ class MainActivity : AppCompatActivity() {
     inner class Ecouteur : View.OnClickListener{
         override fun onClick(v : View?){
             val i = Intent(this@MainActivity, AffichageActivity::class.java)
-            if(v == onPopMusic)
+            if(v == layoutPop)
                 style = "POP"
-            else if(v == onRnb)
+            else if(v == layoutRnb)
                 style = "RNB"
             else
                 style = "JAZZ"

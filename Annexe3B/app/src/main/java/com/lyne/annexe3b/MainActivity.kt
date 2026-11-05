@@ -59,7 +59,6 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStop() {
         super.onStop()
-
         //serialise
         try{
             //mode private pour ajouter au début et écraser les anciennes valeurs

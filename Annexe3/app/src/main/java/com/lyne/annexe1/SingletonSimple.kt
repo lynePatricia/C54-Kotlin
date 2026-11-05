@@ -40,8 +40,6 @@ object SingletonSimple {
         if(liste.isEmpty()) {
             val fis: FileInputStream =
                 context.openFileInput("fichier.ser") // pour eviter d'utiliser le fichier de seresiali sans en avoir vraiment besoin  ('ajouter   memo de suite
-
-
             val ois =
                 ObjectInputStream(fis)
 

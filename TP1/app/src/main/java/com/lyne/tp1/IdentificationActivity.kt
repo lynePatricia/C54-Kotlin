@@ -15,6 +15,14 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 
+/**
+ * Page d'identification
+ * l'utilisateur rentre son nom et son prénom
+ * et décide s'il veut oui ou non une photo de profil
+ * en cliquant sur photo de profil il est dirigé vers l'appareil photo
+ * et un boomerang le renvoie à la page d'identification
+ * sa photo et ses informations sont ensuite sauvegardés dans la classe Identification
+ */
 class IdentificationActivity : AppCompatActivity() {
     lateinit var champNom: EditText
     lateinit var champPrenom: EditText

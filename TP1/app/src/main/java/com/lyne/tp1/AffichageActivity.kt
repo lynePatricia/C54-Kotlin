@@ -14,6 +14,13 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.bumptech.glide.Glide
 
+/**
+ * Page d'affichage :
+ * après avoir sélectionné un style,
+ * la liste est mise à jour en communiquant avec le modèle qui lit les url
+ * les chansons sont affichées suivant un item
+ *  le choix d'un son nous dirige vers la page de lecture
+ */
 class AffichageActivity : AppCompatActivity(), ObservateurMusique {
     lateinit var liste : ListView
     var modele = Modele
@@ -81,7 +88,6 @@ class AffichageActivity : AppCompatActivity(), ObservateurMusique {
         }
 
     }
-
     inner class Adapter (context: Context,
                          data: ArrayList<HashMap<String, Any>>,
                          resource: Int,

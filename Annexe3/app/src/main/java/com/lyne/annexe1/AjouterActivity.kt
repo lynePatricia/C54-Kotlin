@@ -4,6 +4,7 @@ import android.app.DatePickerDialog
 import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText
+import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -16,7 +17,7 @@ class AjouterActivity : AppCompatActivity() {
     lateinit var champMemo: EditText
     lateinit var boutonAjouterMemo : Button
     lateinit var boutonAjouterDate : Button
-    lateinit var champDate : EditText
+    lateinit var champDate : TextView
     var dateChoisie = LocalDate.now().plusDays(1)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -28,9 +29,9 @@ class AjouterActivity : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
-        boutonAjouterMemo = findViewById(R.id.boutonAjouterDate)
-        boutonAjouterDate = findViewById(R.id.boutonAjouterMemo)
-        champMemo = findViewById(R.id.editTextText)
+        boutonAjouterMemo = findViewById(R.id.boutonAjouterMemo)
+        boutonAjouterDate = findViewById(R.id.boutonAjouterDate)
+        champMemo = findViewById(R.id.memo)
         champDate =  findViewById(R.id.textView)
 
         boutonAjouterMemo.setOnClickListener{
@@ -38,8 +39,6 @@ class AjouterActivity : AppCompatActivity() {
             var text = champMemo.text.toString()
             SingletonSimple.ajouterMemo(Memo(text,dateChoisie))
             finish()
-
-
         }
         boutonAjouterDate.setOnClickListener{
             // faire afficher un date pickerdialog
@@ -49,7 +48,6 @@ class AjouterActivity : AppCompatActivity() {
                 val formatter = DateTimeFormatter.ofPattern("dd MMMM yyyy")
                 val text: String? = dateChoisie.format(formatter)
                 champDate.setText(text)
-
             }
             d.show()
         }
